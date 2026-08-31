@@ -30,6 +30,9 @@ namespace customfield_apsolu_category;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class field_controller extends \core_customfield\field_controller {
+    /** @var ?array $optioncache Tableau de cache des catégories proposées dans les options. */
+    private static $optioncache = null;
+
     /**
      * Add fields for editing a date field.
      *
@@ -84,6 +87,10 @@ class field_controller extends \core_customfield\field_controller {
     public function get_options(): array {
         global $DB;
 
+        if (self::$optioncache !== null) {
+            return self::$optioncache;
+        }
+
         $options = ['0' => ''];
 
         $sql = "SELECT cc.id, cc.name
@@ -93,6 +100,8 @@ class field_controller extends \core_customfield\field_controller {
         foreach ($DB->get_records_sql($sql) as $option) {
             $options[$option->id] = $option->name;
         }
+
+        self::$optioncache = $options;
 
         return $options;
     }
@@ -105,5 +114,14 @@ class field_controller extends \core_customfield\field_controller {
      */
     public function parse_value(string $value) {
         return (int) array_search($value, $this->get_options());
+    }
+
+    /**
+     * Vide le cache des catégories.
+     *
+     * @return void
+     */
+    public static function purge_cache(): void {
+        self::$optioncache = null;
     }
 }
