@@ -169,6 +169,51 @@ class data_controller extends \core_customfield\data_controller {
     }
 
     /**
+     * Retourne le nom de la catégorie, sans le libellé complémentaire.
+     *
+     * @return string|null Retourne null si un problème survient.
+     */
+    public function get_apsolu_category_name(): ?string {
+        $value = json_decode($this->get_value(), $associative = true);
+
+        if (isset($value['categoryid'], $value['additionalstr']) === false) {
+            return null;
+        }
+
+        $options = $this->get_field()->get_options();
+        if (array_key_exists($value['categoryid'], $options)) {
+            $label = $options[$value['categoryid']];
+
+            return format_string(
+                $label,
+                true,
+                ['context' => $this->get_field()->get_handler()->get_configuration_context()]
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * Retourne le complémentaire de la catégorie, sans le libellé principal.
+     *
+     * @return string|null Retourne null si un problème survient.
+     */
+    public function get_apsolu_additional_string(): ?string {
+        $value = json_decode($this->get_value(), $associative = true);
+
+        if (isset($value['categoryid'], $value['additionalstr']) === false) {
+            return null;
+        }
+
+        return format_string(
+            $value['additionalstr'],
+            true,
+            ['context' => $this->get_field()->get_handler()->get_configuration_context()]
+        );
+    }
+
+    /**
      * Returns the value as it is stored in the database or default value if data record is not present
      *
      * @return mixed
