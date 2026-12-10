@@ -145,7 +145,7 @@ class data_controller extends \core_customfield\data_controller {
         }
 
         $data = json_decode($value, $associative = true);
-        if (isset($data->categoryid, $data->additionalstr) === false) {
+        if (isset($data['categoryid'], $data['additionalstr']) === false) {
             $data = json_decode($this->get_default_value(), $associative = true);
         }
 
